@@ -5,46 +5,65 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.utils.Array;
 
 public class EntityManager {
-    private final Array<Entity> entities = new Array<>();
-    private Bucket bucket;
+    private final Array<Entity> allEntities = new Array<>();
+    private final Array<Bucket> buckets = new Array<>();
+    private final Array<Drop> drops = new Array<>();
     private final Sound dropSound;
+    private int missedCount;
+    private int caughtCount;
 
     public EntityManager(Sound dropSound) {
         this.dropSound = dropSound;
     }
 
     public void addEntity(Entity entity) {
-        if (entity instanceof Bucket) bucket = (Bucket) entity;
-        entities.add(entity);
+        allEntities.add(entity);
+        if (entity instanceof Bucket b) buckets.add(b);
+        else if (entity instanceof Drop d) drops.add(d);
     }
 
-    public void update(float delta) {
-        for (Entity entity : entities) entity.update(delta);
+    public int update(float delta) {
+        missedCount = 0;
+        for (Entity entity : allEntities) entity.update(delta);
         checkCollisions();
         removeDeadEntities();
+        return missedCount;
     }
 
     private void checkCollisions() {
-        if (bucket == null) return;
-        for (Entity entity : entities) {
-            if (entity instanceof Drop drop) {
+        for (Bucket bucket : buckets) {
+            for (Drop drop : drops) {
+                if (!drop.isAlive()) continue;
                 if (drop.isOffScreen()) {
                     drop.destroy();
+                    missedCount++;
                 } else if (bucket.getBounds().overlaps(drop.getBounds())) {
                     drop.destroy();
                     dropSound.play();
+                    caughtCount++;
                 }
             }
         }
     }
 
     private void removeDeadEntities() {
-        for (int i = entities.size - 1; i >= 0; i--) {
-            if (!entities.get(i).isAlive()) entities.removeIndex(i);
+        for (int i = allEntities.size - 1; i >= 0; i--) {
+            Entity e = allEntities.get(i);
+            if (!e.isAlive()) {
+                allEntities.removeIndex(i);
+                if (e instanceof Bucket b) buckets.removeValue(b, true);
+                else if (e instanceof Drop d) drops.removeValue(d, true);
+            }
         }
     }
 
+    public int getAndResetCaughtCount() {
+        int count = caughtCount;
+        caughtCount = 0;
+        return count;
+    }
+
     public void draw(SpriteBatch batch) {
-        for (Entity entity : entities) entity.draw(batch);
+        for (Entity entity : allEntities) entity.draw(batch);
     }
 }

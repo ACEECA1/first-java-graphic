@@ -1,13 +1,15 @@
 package com.walid.starter;
 
-import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Sprite;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 
 public class Drop extends Entity {
     private final float speed = 2f;
 
-    public Drop(Sprite sprite, float x, float y) {
-        super(sprite);
+    public Drop(Texture texture, float x, float y) {
+        super(new Sprite(texture));
+        this.type = EntityType.DROP;
         this.sprite.setSize(1, 1);
         this.sprite.setPosition(x, y);
     }

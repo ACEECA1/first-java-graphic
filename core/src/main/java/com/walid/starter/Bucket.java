@@ -2,8 +2,9 @@ package com.walid.starter;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
-import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Sprite;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.viewport.FitViewport;
@@ -13,10 +14,15 @@ public class Bucket extends Entity {
     private final FitViewport viewport;
     private final Vector2 touchPos = new Vector2();
 
-    public Bucket(Sprite sprite, FitViewport viewport) {
-        super(sprite);
+    public Bucket(Texture texture, FitViewport viewport) {
+        super(new Sprite(texture));
+        this.type = EntityType.BUCKET;
         this.viewport = viewport;
         this.sprite.setSize(1, 1);
+        this.sprite.setPosition(
+            viewport.getWorldWidth() / 2f - 0.5f,
+            0.5f
+        );
     }
 
     @Override
